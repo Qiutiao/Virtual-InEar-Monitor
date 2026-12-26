@@ -1,0 +1,16 @@
+{
+  "name": "realtime-monitor-local",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "实时耳返 · 本地监听台：完全在本机运行的麦克风实时监听工具，带音量、延迟补偿、真实变调、降噪与频谱显示。",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "node server.mjs --open",
+    "serve": "node server.mjs",
+    "test": "node tests/e2e.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

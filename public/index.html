@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f2f1e8">
+  <meta name="description" content="完全在本机运行的实时耳返：选择麦克风，实时监听，自由调节音量、延迟补偿、音高与降噪。不录音，不上传。">
+  <title>实时耳返 · 本地监听台</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#console">跳到监听控制台</a>
+
+  <svg class="icon-sprite" aria-hidden="true" focusable="false">
+    <symbol id="icon-mic" viewBox="0 0 24 24">
+      <rect x="8.75" y="2.75" width="6.5" height="11.5" rx="3.25"/>
+      <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M8.75 21h6.5"/>
+    </symbol>
+    <symbol id="icon-stop" viewBox="0 0 24 24">
+      <rect x="6.5" y="6.5" width="11" height="11" rx="2.3" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="icon-refresh" viewBox="0 0 24 24">
+      <path d="M20 11a8 8 0 1 0-2.34 5.66M20 4v7h-7"/>
+    </symbol>
+    <symbol id="icon-chevron" viewBox="0 0 24 24">
+      <path d="m7 10 5 5 5-5"/>
+    </symbol>
+    <symbol id="icon-shield" viewBox="0 0 24 24">
+      <path d="M12 2.8 4.5 5.9v5.5c0 4.6 3.1 8.1 7.5 9.6 4.4-1.5 7.5-5 7.5-9.6V5.9L12 2.8Z"/>
+      <path d="m8.5 11.8 2.4 2.4 4.6-4.8"/>
+    </symbol>
+    <symbol id="icon-headphones" viewBox="0 0 24 24">
+      <path d="M4 14v-2.2a8 8 0 0 1 16 0V14"/>
+      <rect x="3" y="13" width="4.5" height="7.5" rx="2.1"/>
+      <rect x="16.5" y="13" width="4.5" height="7.5" rx="2.1"/>
+    </symbol>
+    <symbol id="icon-volume" viewBox="0 0 24 24">
+      <path d="M4 9.2v5.6h3.8l4.9 3.9V5.3L7.8 9.2H4Z"/>
+      <path d="M16 9a4.4 4.4 0 0 1 0 6M18.6 6.4a8 8 0 0 1 0 11.2"/>
+    </symbol>
+    <symbol id="icon-clock" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="8.8"/>
+      <path d="M12 7.2v5.2l3.4 2"/>
+    </symbol>
+    <symbol id="icon-pitch" viewBox="0 0 24 24">
+      <path d="M2.8 12c2.3 0 2.2-6.8 4.6-6.8s2.3 13.6 4.6 13.6 2.3-13.6 4.6-13.6 2.3 6.8 4.6 6.8"/>
+      <path d="M3 19.5h18" opacity=".45"/>
+    </symbol>
+    <symbol id="icon-noise" viewBox="0 0 24 24">
+      <path d="M3 8h10.5a2.8 2.8 0 1 0-2.8-2.8M3 12h16a2.8 2.8 0 1 1-2.8 2.8M3 16h6a2.3 2.3 0 1 1-2.3 2.3"/>
+    </symbol>
+    <symbol id="icon-leaf" viewBox="0 0 24 24">
+      <path d="M20.2 3.8C11 3.6 4.6 7.6 4.2 14.8c-.2 2.5 1.1 4.5 2.5 5.4 1.6-6 5.4-9 10.5-11.3-4.2 2.8-7.5 5.7-9.1 10.8 8.1 2.3 13.4-4.9 12.1-15.9Z"/>
+    </symbol>
+    <symbol id="icon-warning" viewBox="0 0 24 24">
+      <path d="M12 3.5 2.7 20h18.6L12 3.5Z"/>
+      <path d="M12 9.2v5M12 17.3h.01"/>
+    </symbol>
+    <symbol id="icon-spark" viewBox="0 0 24 24">
+      <path d="M12 2.8c.6 4.8 2.3 8 9.2 9.2-6.9 1.2-8.6 4.4-9.2 9.2-.6-4.8-2.3-8-9.2-9.2 6.9-1.2 8.6-4.4 9.2-9.2Z"/>
+    </symbol>
+  </svg>
+
+  <div class="page-shell">
+    <header class="site-header">
+      <a class="brand" href="./" aria-label="实时耳返 · 本地监听台 首页">
+        <span class="brand-mark" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span>
+        </span>
+        <span class="brand-copy">
+          <span class="brand-name">实时耳返</span>
+          <span class="brand-sub">LOCAL MONITOR</span>
+        </span>
+        <span class="brand-badge">本地版</span>
+      </a>
+      <div class="header-note">
+        <svg class="icon" aria-hidden="true"><use href="#icon-shield"></use></svg>
+        <span>只在你的设备上处理声音</span>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span>LOCAL AUDIO MONITOR</p>
+          <h1 id="hero-title">实时耳返，<span>只在你耳边。</span></h1>
+          <p class="hero-lead">把麦克风里的声音送回耳边。调好音量、延迟与音高，让每一次开口，都听得清楚、自然。</p>
+        </div>
+        <div class="hero-side" aria-label="产品特性">
+          <div class="hero-side-item">
+            <span class="hero-side-number">00</span>
+            <span class="hero-side-label">数据上传</span>
+          </div>
+          <div class="hero-side-divider" aria-hidden="true"></div>
+          <div class="hero-side-item">
+            <span class="hero-side-number">64</span>
+            <span class="hero-side-label">实时频段</span>
+          </div>
+          <div class="hero-side-divider" aria-hidden="true"></div>
+          <div class="hero-side-item">
+            <span class="hero-side-number">100<span class="tiny-unit">%</span></span>
+            <span class="hero-side-label">本地处理</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="workspace">
+        <section class="console card" id="console" aria-labelledby="console-title">
+          <div class="console-head">
+            <div>
+              <p class="section-kicker">MONITOR CONSOLE</p>
+              <h2 id="console-title">监听控制台</h2>
+            </div>
+            <div class="status-badge" id="statusBadge" data-state="idle" role="status">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span id="statusText">待机中</span>
+            </div>
+          </div>
+
+          <div class="scope" id="scope">
+            <div class="scope-glow" aria-hidden="true"></div>
+            <div class="scope-head">
+              <div class="scope-name">
+                <span class="scope-led" id="scopeLed" aria-hidden="true"></span>
+                <span id="scopeStatus">实时声场</span>
+                <span class="scope-count">64 BANDS</span>
+              </div>
+              <div class="scope-level" aria-label="当前输出电平">
+                <span class="scope-level-value" id="levelValue">−∞</span>
+                <span class="scope-level-unit">dB</span>
+              </div>
+            </div>
+            <div class="scope-canvas-wrap">
+              <canvas id="visualizer" width="1800" height="460" role="img" aria-label="64 段实时音频频谱">您的浏览器不支持此声场画布。</canvas>
+              <div class="scope-empty" id="scopeEmpty">
+                <span class="scope-empty-ring" aria-hidden="true"><span></span><span></span><span></span></span>
+                <p id="scopeEmptyText">启动后，在这里看见你的声音</p>
+              </div>
+            </div>
+            <div class="scope-foot" aria-hidden="true">
+              <span>40 Hz</span>
+              <span class="scope-foot-line"></span>
+              <span>16 kHz</span>
+              <span class="scope-foot-sep">/</span>
+              <span>实时频谱</span>
+            </div>
+          </div>
+
+          <div class="transport">
+            <button class="btn btn-primary" id="startBtn" type="button">
+              <svg class="icon" aria-hidden="true"><use href="#icon-mic"></use></svg>
+              <span id="startLabel">启动耳返</span>
+            </button>
+            <button class="btn btn-quiet" id="stopBtn" type="button" disabled>
+              <svg class="icon" aria-hidden="true"><use href="#icon-stop"></use></svg>
+              <span id="stopLabel">停止</span>
+            </button>
+            <p class="transport-hint" id="transportHint">戴上耳机，再点击启动。</p>
+          </div>
+
+          <div class="notice" id="notice" role="alert" hidden>
+            <svg class="icon notice-icon" aria-hidden="true"><use href="#icon-warning"></use></svg>
+            <div class="notice-copy">
+              <strong id="noticeTitle">暂时无法启动耳返</strong>
+              <p id="noticeText"></p>
+            </div>
+          </div>
+
+          <div class="device-row">
+            <div class="device-field">
+              <label class="field-label" for="micSelect">
+                <svg class="icon" aria-hidden="true"><use href="#icon-mic"></use></svg>
+                麦克风输入
+              </label>
+              <div class="select-wrap">
+                <select id="micSelect" aria-describedby="deviceHint">
+                  <option value="">系统默认麦克风</option>
+                </select>
+                <svg class="icon select-chevron" aria-hidden="true"><use href="#icon-chevron"></use></svg>
+              </div>
+              <p class="field-hint" id="deviceHint">如需选择其他设备，点击右侧刷新。</p>
+            </div>
+            <button class="refresh-btn" id="refreshBtn" type="button" aria-label="刷新输入设备" title="刷新输入设备">
+              <svg class="icon" aria-hidden="true"><use href="#icon-refresh"></use></svg>
+            </button>
+            <div class="device-privacy">
+              <svg class="icon" aria-hidden="true"><use href="#icon-shield"></use></svg>
+              <span>不录音<br>不上传</span>
+            </div>
+          </div>
+
+          <div class="control-grid" aria-label="声音调节">
+            <div class="control-tile">
+              <div class="control-top">
+                <label class="control-label" for="volume">
+                  <span class="control-icon"><svg class="icon" aria-hidden="true"><use href="#icon-volume"></use></svg></span>
+                  输出音量
+                </label>
+                <output class="control-value" id="volumeValue" for="volume">50%</output>
+              </div>
+              <input class="range" id="volume" name="volume" type="range" min="0" max="100" step="1" value="50">
+              <div class="range-ends" aria-hidden="true"><span>轻声</span><span>饱满</span></div>
+            </div>
+
+            <div class="control-tile">
+              <div class="control-top">
+                <label class="control-label" for="delay">
+                  <span class="control-icon"><svg class="icon" aria-hidden="true"><use href="#icon-clock"></use></svg></span>
+                  延迟补偿
+                </label>
+                <output class="control-value" id="delayValue" for="delay">0 ms</output>
+              </div>
+              <input class="range" id="delay" name="delay" type="range" min="0" max="100" step="1" value="0">
+              <div class="range-ends" aria-hidden="true"><span>立即</span><span>+100 ms</span></div>
+            </div>
+
+            <div class="control-tile">
+              <div class="control-top">
+                <label class="control-label" for="pitch">
+                  <span class="control-icon"><svg class="icon" aria-hidden="true"><use href="#icon-pitch"></use></svg></span>
+                  音高
+                </label>
+                <output class="control-value" id="pitchValue" for="pitch">原始</output>
+              </div>
+              <input class="range range--bipolar" id="pitch" name="pitch" type="range" min="-12" max="12" step="1" value="0">
+              <div class="range-ends" aria-hidden="true"><span>−12 半音</span><span>+12 半音</span></div>
+            </div>
+
+            <div class="control-tile control-tile--switch">
+              <div class="control-top">
+                <label class="control-label" for="noiseReduction">
+                  <span class="control-icon"><svg class="icon" aria-hidden="true"><use href="#icon-noise"></use></svg></span>
+                  降噪
+                </label>
+                <label class="switch" aria-label="启用降噪">
+                  <input id="noiseReduction" name="noiseReduction" type="checkbox" role="switch">
+                  <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+                </label>
+              </div>
+              <p class="switch-desc" id="noiseHint">已关闭。启用后由浏览器压制持续底噪。</p>
+            </div>
+          </div>
+
+          <div class="console-footnote">
+            <svg class="icon" aria-hidden="true"><use href="#icon-spark"></use></svg>
+            <p>音高为 0 时自动直通；调整音高后，变调处理会带来约 <span>100–150 ms</span> 的额外延迟。延迟补偿可继续微调。</p>
+          </div>
+        </section>
+
+        <aside class="sidebar" aria-label="使用提示与隐私说明">
+          <section class="safety-card" aria-labelledby="safety-title">
+            <div class="safety-icon" aria-hidden="true">
+              <svg class="icon"><use href="#icon-headphones"></use></svg>
+            </div>
+            <div>
+              <p class="safety-kicker">先戴上耳机</p>
+              <h2 id="safety-title">别让声音，绕回麦克风。</h2>
+              <p>外放时，麦克风可能再次拾取监听声音，产生刺耳啸叫。请先降低音量，再开始监听。</p>
+            </div>
+            <div class="safety-waves" aria-hidden="true"><span></span><span></span><span></span></div>
+          </section>
+
+          <section class="guide-card card" aria-labelledby="guide-title">
+            <div class="guide-head">
+              <div>
+                <p class="section-kicker">QUICK START</p>
+                <h2 id="guide-title">三步，听见自己</h2>
+              </div>
+              <span class="guide-index" aria-hidden="true">01—03</span>
+            </div>
+            <ol class="steps">
+              <li>
+                <span class="step-number">01</span>
+                <div class="step-copy">
+                  <h3>选好麦克风</h3>
+                  <p>直接使用系统默认输入；想换设备，点击刷新并允许访问后选择。</p>
+                </div>
+              </li>
+              <li>
+                <span class="step-number">02</span>
+                <div class="step-copy">
+                  <h3>启动并允许访问</h3>
+                  <p>点击“启动耳返”，在浏览器弹窗中允许使用麦克风。</p>
+                </div>
+              </li>
+              <li>
+                <span class="step-number">03</span>
+                <div class="step-copy">
+                  <h3>边听边调</h3>
+                  <p>按需要调整音量、延迟、音高和降噪。音高变化不会改变监听速度。</p>
+                </div>
+              </li>
+            </ol>
+            <div class="guide-reset">
+              <button class="text-btn" id="resetBtn" type="button">
+                <svg class="icon" aria-hidden="true"><use href="#icon-refresh"></use></svg>
+                恢复默认参数
+              </button>
+            </div>
+          </section>
+
+          <section class="privacy-card" aria-labelledby="privacy-title">
+            <div class="privacy-glow" aria-hidden="true"></div>
+            <div class="privacy-head">
+              <span class="privacy-icon" aria-hidden="true"><svg class="icon"><use href="#icon-leaf"></use></svg></span>
+              <span class="privacy-tag">PRIVATE BY DESIGN</span>
+            </div>
+            <h2 id="privacy-title">声音只留在<br>你的设备里。</h2>
+            <p>不连接云端，不保存录音，不需要账号。停止监听后，麦克风会立即释放。</p>
+            <dl class="spec-list">
+              <div>
+                <dt>处理方式</dt>
+                <dd>本地实时</dd>
+              </div>
+              <div>
+                <dt>当前采样率</dt>
+                <dd id="sampleRateValue">待启动</dd>
+              </div>
+              <div>
+                <dt>音频通道</dt>
+                <dd>单声道</dd>
+              </div>
+            </dl>
+          </section>
+        </aside>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <p class="footer-brand"><span class="footer-mark" aria-hidden="true"></span>实时耳返 · 本地监听台</p>
+      <p class="footer-meta">无需账号<span>·</span>无需联网<span>·</span>音频不离开设备</p>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+  <p class="sr-only" id="liveRegion" aria-live="polite" aria-atomic="true"></p>
+  <noscript>
+    <div class="noscript">此应用需要启用 JavaScript 才能使用实时监听功能。</div>
+  </noscript>
+</body>
+</html>
